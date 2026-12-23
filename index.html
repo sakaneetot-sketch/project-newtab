@@ -1,4 +1,40 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}  button, button:focus, button:focus-visible, button:active { outline: none !important; }
+
+  /* Background editor button and sheet */
+  #title, #quick, .note, .footer { transition: color 0.2s ease; }
+  body.on-dark #title, body.on-dark #quick, body.on-dark .note, body.on-dark .footer { color: #ffffff; }
+  #bg-layer { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  .bg-fab {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 5;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--fg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: none;
+  }
+  .bg-fab svg { width: 16px; height: 16px; }
+  .bg-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    font-weight: 600;
+  }
+  .bg-row input[type="color"] { width: 48px; height: 32px; border: 0; background: none; padding: 0; cursor: pointer; }
+  .bg-row input[type="file"] { max-width: 60%; font: inherit; }
+  .bg-row input[type="range"] { flex: 1; max-width: 60%; }
+  .bg-row output { min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
+</style></head><body>
 <!doctype html>
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Search start page</title>
@@ -16,7 +52,7 @@
   --accent-fg: #ffffff;
   --focus: #2f5d50;
   --danger: #b03a2e;
-  --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-body);
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
@@ -108,13 +144,13 @@ body {
   padding: 0.5rem 1.1rem;
   border-radius: 999px;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgb(60 60 110 / 0.14);
+  box-shadow: none;
   opacity: 0.6;
   transition: opacity 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 .engine:hover { opacity: 0.85; transform: translateY(-1px); }
-.engine[aria-pressed="true"] { opacity: 1; box-shadow: 0 6px 16px rgb(60 60 110 / 0.22); }
-.engine:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.engine[aria-pressed="true"] { opacity: 1; box-shadow: none; }
+.engine:focus-visible { outline: none;  }
 .engine-edit {
   appearance: none;
   flex-shrink: 0;
@@ -124,7 +160,7 @@ body {
   border: 0;
   background: var(--surface);
   color: var(--muted);
-  box-shadow: 0 4px 12px rgb(60 60 110 / 0.16);
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -132,7 +168,7 @@ body {
   cursor: pointer;
 }
 .engine-edit:hover { color: var(--fg); border-color: var(--muted); }
-.engine-edit:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.engine-edit:focus-visible { outline: none;  }
 .engine-edit svg { width: 16px; height: 16px; }
 
 form.search {
@@ -144,7 +180,7 @@ form.search {
   border: 0;
   border-radius: 999px;
   padding: 0.4rem 0.4rem 0.4rem 1.4rem;
-  box-shadow: 0 4px 12px rgb(60 60 110 / 0.16);
+  box-shadow: none;
   min-width: 0;
 }
 form.search input {
@@ -181,7 +217,7 @@ form.search button {
 }
 form.search button:hover { transform: translateY(-1px); }
 form.search button:active { transform: translateY(0); }
-form.search button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+form.search button:focus-visible { outline: 2px solid var(--focus);  }
 
 .section-label {
   font-size: 0.75rem;
@@ -208,12 +244,12 @@ form.search button:focus-visible { outline: 2px solid var(--focus); outline-offs
   overflow: hidden;
   color: #535475;
   text-decoration: none;
-  font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
-  box-shadow: 0 6px 16px rgb(60 60 110 / 0.16);
+  font-family: var(--font-body);
+  box-shadow: none;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-.links a:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgb(60 60 110 / 0.22); }
-.links a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.links a:hover { transform: translateY(-2px); box-shadow: none; }
+.links a:focus-visible { outline: 2px solid var(--focus);  }
 .links .head { display: flex; align-items: stretch; min-width: 0; }
 .links .site {
   flex: 1;
@@ -262,11 +298,11 @@ form.search button:focus-visible { outline: 2px solid var(--focus); outline-offs
   min-height: 44px;
   border-radius: 999px;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgb(60 60 110 / 0.16);
+  box-shadow: none;
 }
 .edit-btn { font-size: 0.75rem; min-height: 0; padding: 0.5rem 1rem; background: #ffffff; }
 .edit-btn:focus-visible,
-.pill:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pill:focus-visible { outline: none;  }
 .pill.ghost {
   background: transparent;
   color: var(--fg);
@@ -340,7 +376,7 @@ form.search button:focus-visible { outline: 2px solid var(--focus); outline-offs
 .icon-btn:hover { background: var(--bg); }
 .icon-btn.danger { color: var(--danger); }
 .icon-btn:disabled { opacity: 0.35; cursor: default; background: transparent; }
-.icon-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.icon-btn:focus-visible { outline: none;  }
 .eng-list {
   list-style: none;
   margin: 0;
@@ -372,7 +408,7 @@ form.search button:focus-visible { outline: 2px solid var(--focus); outline-offs
   flex-direction: column;
   justify-content: center;
 }
-.eng-name:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.eng-name:focus-visible { outline: 2px solid var(--focus);  }
 .eng-name strong { font-weight: 600; font-size: 0.95rem; }
 .eng-name .url {
   color: var(--muted);
@@ -386,7 +422,7 @@ form.search button:focus-visible { outline: 2px solid var(--focus); outline-offs
   display: inline-block;
   margin-left: 0.4rem;
   font-size: 0.6875rem;
-  background: #7aeedd;
+  background: transparent;
   color: #4d4f73;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
@@ -449,7 +485,7 @@ form.search button:focus-visible { outline: 2px solid var(--focus); outline-offs
   cursor: pointer;
   min-height: 44px;
 }
-.linkbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.linkbtn:focus-visible { outline: 2px solid var(--focus);  }
 
 @media (prefers-reduced-motion: no-preference) {
   form.search { transition: border-color 0.15s ease; }
@@ -485,12 +521,28 @@ form.search button:focus-visible { outline: 2px solid var(--focus); outline-offs
   .sheet-backdrop.closing .sheet {
     animation: sheet-down 0.24s ease-in forwards;
   }
+
+  /* Rows and buttons ease in whenever the edit lists update */
+  @keyframes row-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .eng-item {
+    animation: row-in 0.22s ease-out both;
+  }
+  .engine-track > .engine {
+    animation: row-in 0.22s ease-out both;
+  }
+  .eng-item,
+  .engine-track > .engine {
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
 }
 </style>
 
 <main class="wrap">
   <section class="hero" aria-labelledby="title">
-    <h1 id="title">Where to next?</h1>
+    <h1 id="title">Home</h1>
     <div class="engines" id="engines" role="group" aria-label="Search engine"></div>
 
     <form class="search" id="search-form" role="search" autocomplete="off">
@@ -507,7 +559,7 @@ form.search button:focus-visible { outline: 2px solid var(--focus); outline-offs
   </section>
 
   <p class="note">Clicking a link opens a new tab.</p>
-  <footer class="footer">v0.2</footer>
+  <footer class="footer">v0.3</footer>
 </main>
 
 <!-- Search engine manager -->
@@ -950,12 +1002,10 @@ form.search button:focus-visible { outline: 2px solid var(--focus); outline-offs
     code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>'
   };
   var DEFAULT_LINKS = [
-    { name: "Mail", url: "https://mail.google.com" },
-    { name: "Calendar", url: "https://calendar.google.com" },
-    { name: "Drive", url: "https://drive.google.com" },
-    { name: "Hacker News", url: "https://news.ycombinator.com" },
+    { name: "Gmail", url: "https://mail.google.com" },
     { name: "Wikipedia", url: "https://en.wikipedia.org" },
-    { name: "GitHub", url: "https://github.com" }
+    { name: "GitHub", url: "https://github.com" },
+    { name: "YouTube", url: "https://youtube.com" }
   ];
   var LINK_KEY = "startPageLinks";
   var links = loadLinks();
@@ -991,19 +1041,7 @@ form.search button:focus-visible { outline: 2px solid var(--focus); outline-offs
       var site = document.createElement("span");
       site.className = "site";
       site.textContent = siteOf(item.url);
-      var cat = document.createElement("span");
-      cat.className = "cat";
-      cat.setAttribute("aria-hidden", "true");
-      if (item.icon && ICONS[item.icon]) {
-        cat.innerHTML = ICONS[item.icon];
-      } else {
-        var letter = document.createElement("span");
-        letter.className = "letter";
-        letter.textContent = (item.name || "?").charAt(0).toUpperCase();
-        cat.appendChild(letter);
-      }
       head.appendChild(site);
-      head.appendChild(cat);
 
       var name = document.createElement("div");
       name.className = "name";
@@ -1204,4 +1242,189 @@ form.search button:focus-visible { outline: 2px solid var(--focus); outline-offs
 })();
 </script>
 
+
+<div id="bg-layer" aria-hidden="true"></div>
+<button type="button" class="bg-fab" id="bg-open" aria-label="Edit background" aria-haspopup="dialog">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+</button>
+<div class="sheet-backdrop" id="bg-backdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bg-title">
+    <div class="sheet-head">
+      <h2 id="bg-title">Background</h2>
+      <button type="button" class="icon-btn" id="bg-close" aria-label="Close background">&times;</button>
+    </div>
+    <label class="bg-row">Color <input type="color" id="bg-color" value="#ffffff"></label>
+    <label class="bg-row">Brightness <span><input type="range" id="bg-bright" min="0" max="100" step="1" value="50" aria-label="Background brightness"> <output id="bg-bright-val">50%</output></span></label>
+    <label class="bg-row">Upload image <input type="file" id="bg-file" accept="image/*"></label>
+    <div class="sheet-foot"><button type="button" class="pill" id="bg-reset">Reset to default</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var BG_KEY = "startPageBg";
+  var bgOpen = document.getElementById("bg-open");
+  var bgBackdrop = document.getElementById("bg-backdrop");
+  var bgClose = document.getElementById("bg-close");
+  var bgColor = document.getElementById("bg-color");
+  var bgFile = document.getElementById("bg-file");
+  var bgReset = document.getElementById("bg-reset");
+
+  // Decides whether the text should turn white: average brightness of the background, scaled by the brightness slider
+  var baseLum = 1;
+  function updateTheme() {
+    var slider = document.getElementById("bg-bright");
+    var v = slider ? parseInt(slider.value, 10) : 50;
+    var effective = baseLum * (v / 50);
+    document.body.classList.toggle("on-dark", effective < 0.5);
+  }
+  function measureBg(bg) {
+    var token = (measureBg.t = (measureBg.t || 0) + 1);
+    function done(lum) {
+      if (token === measureBg.t) { baseLum = lum; updateTheme(); }
+    }
+    if (!bg) { done(1); return; }
+    if (bg.type === "color") {
+      var h = bg.value.replace("#", "");
+      var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16);
+      done((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255);
+      return;
+    }
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement("canvas");
+      c.width = 16; c.height = 16;
+      var ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0, 16, 16);
+      var d = ctx.getImageData(0, 0, 16, 16).data, sum = 0;
+      for (var i = 0; i < d.length; i += 4) {
+        sum += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
+      }
+      done(sum / (d.length / 4));
+    };
+    img.onerror = function () { done(1); };
+    img.src = bg.value;
+  }
+
+  function applyBg(bg) {
+    measureBg(bg);
+    var layer = document.getElementById("bg-layer");
+    if (!bg) {
+      layer.style.backgroundImage = "none";
+      layer.style.backgroundColor = "transparent";
+      return;
+    }
+    if (bg.type === "color") {
+      layer.style.backgroundImage = "none";
+      layer.style.backgroundColor = bg.value;
+    } else {
+      layer.style.backgroundColor = "transparent";
+      layer.style.backgroundImage = "url(\"" + bg.value + "\")";
+      layer.style.backgroundSize = "cover";
+      layer.style.backgroundPosition = "center";
+    }
+  }
+
+  // Brightness: 50 = unchanged, 0 = black, 100 = twice as bright
+  var BRIGHT_KEY = "startPageBgBrightness";
+  var bgBright = document.getElementById("bg-bright");
+  var bgBrightVal = document.getElementById("bg-bright-val");
+  function applyBright(v) {
+    document.getElementById("bg-layer").style.filter = "brightness(" + (v / 50) + ")";
+    bgBright.value = v;
+    bgBrightVal.textContent = v + "%";
+    updateTheme();
+  }
+  function saveBright(v) {
+    try {
+      if (v === 50) localStorage.removeItem(BRIGHT_KEY);
+      else localStorage.setItem(BRIGHT_KEY, String(v));
+    } catch (err) {}
+  }
+  try {
+    var savedBright = parseInt(localStorage.getItem(BRIGHT_KEY), 10);
+    applyBright(isNaN(savedBright) ? 50 : savedBright);
+  } catch (err) {
+    applyBright(50);
+  }
+  bgBright.addEventListener("input", function () {
+    var v = parseInt(bgBright.value, 10);
+    applyBright(v);
+    saveBright(v);
+  });
+
+  function saveBg(bg) {
+    try {
+      if (bg) localStorage.setItem(BG_KEY, JSON.stringify(bg));
+      else localStorage.removeItem(BG_KEY);
+    } catch (err) {}
+  }
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(BG_KEY));
+    if (saved && (saved.type === "color" || saved.type === "image")) {
+      applyBg(saved);
+      if (saved.type === "color") bgColor.value = saved.value;
+    }
+  } catch (err) {}
+
+  function openBg() {
+    bgBackdrop.classList.remove("closing");
+    clearTimeout(bgBackdrop._t);
+    bgBackdrop.hidden = false;
+    bgClose.focus();
+  }
+  function closeBg() {
+    bgBackdrop.classList.add("closing");
+    clearTimeout(bgBackdrop._t);
+    bgBackdrop._t = setTimeout(function () {
+      bgBackdrop.classList.remove("closing");
+      bgBackdrop.hidden = true;
+      bgOpen.focus();
+    }, 240);
+  }
+
+  bgOpen.addEventListener("click", openBg);
+  bgClose.addEventListener("click", closeBg);
+  bgBackdrop.addEventListener("click", function (e) { if (e.target === bgBackdrop) closeBg(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !bgBackdrop.hidden) closeBg();
+  });
+
+  bgColor.addEventListener("input", function () {
+    var bg = { type: "color", value: bgColor.value };
+    applyBg(bg);
+    saveBg(bg);
+  });
+
+  bgFile.addEventListener("change", function () {
+    var file = bgFile.files && bgFile.files[0];
+    if (!file) return;
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      // Shrink large photos so they fit in browser storage
+      var scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      var bg = { type: "image", value: canvas.toDataURL("image/jpeg", 0.82) };
+      applyBg(bg);
+      saveBg(bg);
+    };
+    img.src = url;
+    bgFile.value = "";
+  });
+
+  bgReset.addEventListener("click", function () {
+    applyBg(null);
+    saveBg(null);
+    bgColor.value = "#ffffff";
+    applyBright(50);
+    saveBright(50);
+  });
+})();
+</script>
 </body></html>
