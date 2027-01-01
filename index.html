@@ -1,8 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}  button, button:focus, button:focus-visible, button:active { outline: none !important; }
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 
   /* Background editor button and sheet */
   #title, #quick, .note, .footer { transition: color 0.2s ease; }
   body.on-dark #title, body.on-dark #quick, body.on-dark .note, body.on-dark .footer { color: #ffffff; }
+  body.on-light #title { color: #1d1c1a; }
+  body.on-light #quick, body.on-light .note, body.on-light .footer { color: #6b6862; }
   #bg-layer { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
   .bg-fab {
     position: fixed;
@@ -150,7 +152,6 @@ body {
 }
 .engine:hover { opacity: 0.85; transform: translateY(-1px); }
 .engine[aria-pressed="true"] { opacity: 1; box-shadow: none; }
-.engine:focus-visible { outline: none;  }
 .engine-edit {
   appearance: none;
   flex-shrink: 0;
@@ -168,7 +169,6 @@ body {
   cursor: pointer;
 }
 .engine-edit:hover { color: var(--fg); border-color: var(--muted); }
-.engine-edit:focus-visible { outline: none;  }
 .engine-edit svg { width: 16px; height: 16px; }
 
 form.search {
@@ -301,8 +301,6 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
   box-shadow: none;
 }
 .edit-btn { font-size: 0.75rem; min-height: 0; padding: 0.5rem 1rem; background: #ffffff; }
-.edit-btn:focus-visible,
-.pill:focus-visible { outline: none;  }
 .pill.ghost {
   background: transparent;
   color: var(--fg);
@@ -376,7 +374,6 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
 .icon-btn:hover { background: var(--bg); }
 .icon-btn.danger { color: var(--danger); }
 .icon-btn:disabled { opacity: 0.35; cursor: default; background: transparent; }
-.icon-btn:focus-visible { outline: none;  }
 .eng-list {
   list-style: none;
   margin: 0;
@@ -487,6 +484,17 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
 }
 .linkbtn:focus-visible { outline: 2px solid var(--focus);  }
 
+/* Outline for keyboard users. Mouse clicks don't show it. */
+button:focus-visible,
+.links a:focus-visible,
+body.tabbing form.search:has(input:focus) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* Keep the outline visible on custom backgrounds */
+body.on-dark .wrap, body.on-dark .bg-fab { --focus: #ffffff; }
+body.on-light .wrap, body.on-light .bg-fab { --focus: #2f5d50; }
+
 @media (prefers-reduced-motion: no-preference) {
   form.search { transition: border-color 0.15s ease; }
 
@@ -581,7 +589,7 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
         <input id="ef-name" type="text" maxlength="20" required>
       </label>
       <label>Search address
-        <input id="ef-url" type="text" placeholder="https://www.example.com/search?q={query}" required>
+        <input id="ef-url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://www.example.com/search?q={query}" required>
       </label>
       <p class="sheet-msg error" id="ef-msg" role="alert" hidden></p>
       <div class="form-actions">
@@ -613,7 +621,7 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
         <input id="lf-name" type="text" maxlength="30" required>
       </label>
       <label>Web address
-        <input id="lf-url" type="url" placeholder="https://example.com" required>
+        <input id="lf-url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="example.com" required>
       </label>
       <p class="sheet-msg error" id="lf-msg" role="alert" hidden></p>
       <div class="form-actions">
@@ -658,6 +666,12 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
     var first = f[0], last = f[f.length - 1], active = document.activeElement;
     if (e.shiftKey && (active === first || !sheet.contains(active))) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && (active === last || !sheet.contains(active))) { e.preventDefault(); first.focus(); }
+  }
+  // Adds https:// when an address has no scheme, so "google.com" works. A port (localhost:3000) isn't a scheme.
+  function withHttps(text) {
+    var url = text.trim();
+    if (!url || /^[a-z][a-z\d+.-]*:(?!\d)/i.test(url)) return url;
+    return "https://" + url.replace(/^\/+/, "");
   }
   function isUsableUrl(url) {
     try {
@@ -920,6 +934,7 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
 
   function removeEngine(id) {
     var wasSelected = id === selectedId;
+    if (id === engEditingId) closeEngForm();
     engines = engines.filter(function (e) { return e.id !== id; });
     if (wasSelected || !engines.some(function (e) { return e.id === selectedId; })) {
       selectedId = engines[0].id;
@@ -950,7 +965,7 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
   engForm.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var name = efName.value.trim();
-    var template = efUrl.value.trim();
+    var template = efUrl.value = withHttps(efUrl.value);
     if (!name) { efMsg.textContent = "Give the search engine a name."; efMsg.hidden = false; efName.focus(); return; }
     var err = templateError(template);
     if (err) { efMsg.textContent = err; efMsg.hidden = false; efUrl.focus(); return; }
@@ -969,6 +984,7 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
     renderEngList();
     closeEngForm();
   });
+  efUrl.addEventListener("change", function () { efUrl.value = withHttps(efUrl.value); });
   document.getElementById("ef-cancel").addEventListener("click", closeEngForm);
   engAdd.addEventListener("click", function () { openEngForm(null); });
 
@@ -1008,19 +1024,27 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
     { name: "YouTube", url: "https://youtube.com" }
   ];
   var LINK_KEY = "startPageLinks";
+  var linksSaved = true; // false when the browser refused the last save
   var links = loadLinks();
 
   function loadLinks() {
     try {
       var saved = JSON.parse(localStorage.getItem(LINK_KEY));
-      if (Array.isArray(saved) && saved.every(function (l) {
-        return l && typeof l.name === "string" && isUsableUrl(l.url);
-      })) return saved.map(function (l) { return { name: l.name, url: l.url }; });
+      if (Array.isArray(saved)) {
+        // Skip damaged entries instead of resetting the whole list
+        var good = saved.filter(function (l) {
+          return l && typeof l.name === "string" && isUsableUrl(l.url);
+        });
+        if (good.length || !saved.length) return good.map(function (l) { return { name: l.name, url: l.url }; });
+      }
     } catch (err) {}
     return DEFAULT_LINKS.map(function (l) { return { name: l.name, url: l.url, icon: l.icon }; });
   }
   function persistLinks() {
-    try { localStorage.setItem(LINK_KEY, JSON.stringify(links)); } catch (err) {}
+    try {
+      localStorage.setItem(LINK_KEY, JSON.stringify(links));
+      linksSaved = true;
+    } catch (err) { linksSaved = false; }
   }
   function siteOf(url) {
     try { return new URL(url).hostname.replace(/^www\./, ""); } catch (err) { return url; }
@@ -1065,9 +1089,13 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
   var lfUrl = document.getElementById("lf-url");
   var lfMsg = document.getElementById("lf-msg");
   var lkAdd = document.getElementById("lk-add");
-  var lkEditingIndex = null;
+  var lkEditingItem = null; // the link being edited, so moving or removing others cannot redirect the save
 
   function lkSheetMsg(text, isError) {
+    if (!linksSaved) {
+      text = "Your browser couldn't save your links, so they will reset when you reload. Storage may be full or blocked.";
+      isError = true;
+    }
     lkMsg.textContent = text;
     lkMsg.className = "sheet-msg" + (isError ? " error" : "");
     lkMsg.hidden = !text;
@@ -1137,6 +1165,7 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
 
   function removeLink(i) {
     var name = links[i].name;
+    if (links[i] === lkEditingItem) closeLkForm();
     links.splice(i, 1);
     persistLinks();
     renderLinks();
@@ -1147,8 +1176,8 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
   }
 
   function openLkForm(i) {
-    lkEditingIndex = i === undefined ? null : i;
-    var item = lkEditingIndex === null ? null : links[lkEditingIndex];
+    var item = i === undefined ? null : links[i];
+    lkEditingItem = item;
     lkFormTitle.textContent = item ? "Edit " + item.name : "Add quick link";
     lfName.value = item ? item.name : "";
     lfUrl.value = item ? item.url : "";
@@ -1160,37 +1189,43 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
   function closeLkForm() {
     lkForm.hidden = true;
     lkAdd.hidden = false;
-    lkEditingIndex = null;
+    lkEditingItem = null;
     lkAdd.focus();
   }
   lkForm.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var name = lfName.value.trim();
-    var url = lfUrl.value.trim();
+    var url = lfUrl.value = withHttps(lfUrl.value);
     if (!name) { lfMsg.textContent = "Give the link a name."; lfMsg.hidden = false; lfName.focus(); return; }
-    if (!/^https?:\/\//i.test(url) || !isUsableUrl(url)) {
-      lfMsg.textContent = "Enter a full address that starts with https://";
+    if (!/^https?:\/\/[^\s\/?#]+([\/?#]|$)/i.test(url) || !isUsableUrl(url)) {
+      lfMsg.textContent = "Enter a web address, like example.com";
       lfMsg.hidden = false;
       lfUrl.focus();
       return;
     }
-    if (lkEditingIndex !== null) {
-      links[lkEditingIndex] = { name: name, url: url, icon: links[lkEditingIndex].icon };
-      lkSheetMsg("Saved " + name + ".");
+    var msg;
+    if (lkEditingItem) {
+      lkEditingItem.name = name;
+      lkEditingItem.url = url;
+      msg = "Saved " + name + ".";
     } else {
       links.push({ name: name, url: url });
-      lkSheetMsg("Added " + name + ".");
+      msg = "Added " + name + ".";
     }
     persistLinks();
+    lkSheetMsg(msg);
     renderLinks();
     renderLkList();
     closeLkForm();
   });
+  lfUrl.addEventListener("change", function () { lfUrl.value = withHttps(lfUrl.value); });
   document.getElementById("lf-cancel").addEventListener("click", closeLkForm);
   lkAdd.addEventListener("click", function () { openLkForm(); });
 
   document.getElementById("lk-restore").addEventListener("click", function () {
+    if (lkEditingItem) closeLkForm();
     try { localStorage.removeItem(LINK_KEY); } catch (err) {}
+    linksSaved = true;
     links = DEFAULT_LINKS.map(function (l) { return { name: l.name, url: l.url, icon: l.icon }; });
     renderLinks();
     renderLkList();
@@ -1214,6 +1249,14 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
   document.getElementById("links-edit").addEventListener("click", openLinksSheet);
   document.getElementById("lk-close").addEventListener("click", closeLinksSheet);
   lkBackdrop.addEventListener("click", function (e) { if (e.target === lkBackdrop) closeLinksSheet(); });
+
+  // The search box is focused on load, so only outline it once Tab is used
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Tab") document.body.classList.add("tabbing");
+  });
+  document.addEventListener("pointerdown", function () {
+    document.body.classList.remove("tabbing");
+  });
 
   // ---------- Keyboard for both sheets ----------
   // Escape closes the inner form first, then the sheet. Tab stays inside whichever sheet is open.
@@ -1270,20 +1313,29 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
   var bgFile = document.getElementById("bg-file");
   var bgReset = document.getElementById("bg-reset");
 
-  // Decides whether the text should turn white: average brightness of the background, scaled by the brightness slider
+  // Picks light or dark text: average brightness of the background, scaled by the brightness slider.
+  // The untouched default background keeps the normal theme colors.
   var baseLum = 1;
+  var customBg = false;
+  // Brightness (0 to 1) of the page's own background color, which depends on the light or dark theme
+  function pageLum() {
+    var c = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g).map(Number);
+    return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  }
   function updateTheme() {
     var slider = document.getElementById("bg-bright");
     var v = slider ? parseInt(slider.value, 10) : 50;
     var effective = baseLum * (v / 50);
-    document.body.classList.toggle("on-dark", effective < 0.5);
+    var changed = customBg || v !== 50;
+    document.body.classList.toggle("on-dark", changed && effective < 0.5);
+    document.body.classList.toggle("on-light", changed && effective >= 0.5);
   }
   function measureBg(bg) {
     var token = (measureBg.t = (measureBg.t || 0) + 1);
     function done(lum) {
-      if (token === measureBg.t) { baseLum = lum; updateTheme(); }
+      if (token === measureBg.t) { baseLum = lum; customBg = !!bg; updateTheme(); }
     }
-    if (!bg) { done(1); return; }
+    if (!bg) { done(pageLum()); return; }
     if (bg.type === "color") {
       var h = bg.value.replace("#", "");
       var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16);
@@ -1310,8 +1362,9 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
     measureBg(bg);
     var layer = document.getElementById("bg-layer");
     if (!bg) {
+      // Paint the theme color here so the brightness slider affects the default background too
       layer.style.backgroundImage = "none";
-      layer.style.backgroundColor = "transparent";
+      layer.style.backgroundColor = "var(--bg)";
       return;
     }
     if (bg.type === "color") {
@@ -1360,6 +1413,7 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
     } catch (err) {}
   }
 
+  applyBg(null);
   try {
     var saved = JSON.parse(localStorage.getItem(BG_KEY));
     if (saved && (saved.type === "color" || saved.type === "image")) {
@@ -1367,6 +1421,11 @@ form.search button:focus-visible { outline: 2px solid var(--focus);  }
       if (saved.type === "color") bgColor.value = saved.value;
     }
   } catch (err) {}
+
+  // Follow the system theme if it changes while the default background is showing
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
+    if (!customBg) applyBg(null);
+  });
 
   function openBg() {
     bgBackdrop.classList.remove("closing");
